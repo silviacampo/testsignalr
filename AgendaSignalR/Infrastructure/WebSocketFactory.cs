@@ -6,9 +6,13 @@ using System.Threading.Tasks;
 
 namespace AgendaSignalR.Infrastructure
 {
-    public class WebSocketFactory
-    {
+	public class WebSocketFactory : IWebSocketFactory
+	{
 		List<UserWebSocket> List;
+
+		public WebSocketFactory(){
+			List = new List<UserWebSocket>();
+		}
 
 		//when connect
 		public void Add(WebSocket ws, string username, Guid guid)

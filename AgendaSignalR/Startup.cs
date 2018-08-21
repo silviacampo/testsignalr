@@ -57,6 +57,7 @@ namespace AgendaSignalR
             services.AddScoped<IAuthProvider, CustomAuthProvider>();
             services.AddScoped<ITokenProvider, TokenProvider>();
 
+			services.AddSingleton<IWebSocketFactory, WebSocketFactory>();
 
 
             // Configure using a sub-section of the appsettings.json file.
@@ -73,7 +74,7 @@ namespace AgendaSignalR
         }
 
         // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.
-        public void Configure(IApplicationBuilder app, IHostingEnvironment env, ILoggerFactory loggerFactory)
+        public void Configure(IApplicationBuilder app, IHostingEnvironment env, ILoggerFactory loggerFactory, IWebSocketFactory wsfactory)
         {
             loggerFactory.AddConsole(Configuration.GetSection("Logging"));
             loggerFactory.AddDebug();
@@ -131,6 +132,7 @@ namespace AgendaSignalR
 						if (!string.IsNullOrEmpty(username) && !string.IsNullOrEmpty(password))
 						{
 							WebSocket webSocket = await context.WebSockets.AcceptWebSocketAsync();
+							wsfactory.Add(webSocket, username, Guid.NewGuid());
 							await SendInitialMsgs(context, webSocket);
 							await Listen(context, webSocket);
 							
