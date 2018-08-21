@@ -194,7 +194,7 @@ namespace AgendaSignalR
 			byte[] bytes2 = Encoding.ASCII.GetBytes(serialisedMessage2);
 			await webSocket.SendAsync(new ArraySegment<byte>(bytes2, 0, bytes2.Length), WebSocketMessageType.Text, true, CancellationToken.None);
 		}
-
+		   
 		private async Task Listen(HttpContext context, WebSocket webSocket)
 		{
 			var buffer = new byte[1024 * 4];
