@@ -19,7 +19,7 @@ namespace AgendaSignalR.Infrastructure.Concrete
 
         }
 
-        public bool Authenticate(string username, string password, bool rememberme, HttpContext context)
+        public bool Authenticate(string username, string password, HttpContext context)
         {
             int user_id = 0;
             bool result = ValidateUser(username, password, context, out user_id); 

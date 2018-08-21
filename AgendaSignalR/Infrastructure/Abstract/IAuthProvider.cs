@@ -5,7 +5,7 @@ namespace AgendaSignalR.Infrastructure.Abstract
 {
     public interface IAuthProvider
     {
-        bool Authenticate(string username, string password, bool rememberme, HttpContext context);
+        bool Authenticate(string username, string password, HttpContext context);
 
         void Logout(HttpContext context);
 

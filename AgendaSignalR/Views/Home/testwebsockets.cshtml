@@ -54,7 +54,7 @@
                 return;
             }
 
-            var transportType = signalR.TransportType.LongPolling; //signalR.TransportType.WebSockets;
+			var transportType = signalR.TransportType.WebSockets;
             //can also be ServerSentEvents or LongPolling
             var logger = new signalR.ConsoleLogger(signalR.LogLevel.Information);
             var Hub = new signalR.HttpConnection(target, { transport: transportType, logger: logger });
@@ -72,16 +72,16 @@
                 log('Received: ' + message);
             });
 
-            Connection.start().then(function () {
+			Connection.start().then(function () {
+				send("Hello!");
+				afterConnected()
                 setConnected(true);
                 log('Info: WebSocket connection opened.');
                 
             }).catch(err => {
                 console.log('connection error');
             });
-
-
-         
+   
             
         }
 
@@ -123,7 +123,7 @@
 
         function updateTarget(target) {
             if (window.location.protocol == 'http:') {
-                document.getElementById('target').value = 'http://' + window.location.host + target + '?authtoken=123456';
+				document.getElementById('target').value = 'http://' + window.location.host + target + '?u=silviabeacampo@yahoo.ca&p=6666'; // + '?authtoken=123456';
             } else {
                 document.getElementById('target').value = 'https://' + window.location.host + target + '?authtoken=123456';
             }
