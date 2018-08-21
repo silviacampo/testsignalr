@@ -13,6 +13,10 @@ using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
 using AgendaSignalR.Auth;
+using System;
+using System.Net.WebSockets;
+using System.Threading.Tasks;
+using System.Threading;
 
 namespace AgendaSignalR
 {
@@ -91,26 +95,75 @@ namespace AgendaSignalR
 
             app.UseAuthentication();
 
-            app.UseSignalR(routes =>
+			var webSocketOptions = new WebSocketOptions()
+			{
+				KeepAliveInterval = TimeSpan.FromSeconds(120),
+				ReceiveBufferSize = 4 * 1024
+			};
+			app.UseWebSockets(webSocketOptions);
+
+			app.UseSignalR(routes =>
             {
                 routes.MapHub<ChatHub>("chat");
                 routes.MapHub<EventsHub>("events");
             });
 
-           /* TimerCallback callback = (x) => {
-                var hub = serviceProvider.GetService<IHubContext<TimerHub>>();
-                hub.Clients.All.InvokeAsync("Notify", DateTime.Now);
-            };
+			/* TimerCallback callback = (x) => {
+				 var hub = serviceProvider.GetService<IHubContext<TimerHub>>();
+				 hub.Clients.All.InvokeAsync("Notify", DateTime.Now);
+			 };
 
-            var timer = new Timer(callback);
-            timer.Change(TimeSpan.FromSeconds(0), TimeSpan.FromSeconds(10));
-            */
-            app.UseMvc(routes =>
+			 var timer = new Timer(callback);
+			 timer.Change(TimeSpan.FromSeconds(0), TimeSpan.FromSeconds(10));
+			 */
+
+			app.Use(async (context, next) =>
+			{
+				if (context.Request.Path == "/ws")
+				{
+					if (context.WebSockets.IsWebSocketRequest)
+					{
+						string username = context.Request.Query["u"];
+						string password = context.Request.Query["p"];
+						if (!string.IsNullOrEmpty(username) && !string.IsNullOrEmpty(password))
+						{
+							WebSocket webSocket = await context.WebSockets.AcceptWebSocketAsync();
+							var buffer = new byte[1024 * 4];
+							await webSocket.SendAsync(new ArraySegment<byte>(buffer, 0, 10), WebSocketMessageType.Text, true, CancellationToken.None);
+							await Echo(context, webSocket);
+						}					
+					}
+					else
+					{
+						context.Response.StatusCode = 400;
+					}
+				}
+				else
+				{
+					await next();
+				}
+
+			});
+
+			app.UseMvc(routes =>
             {
                 routes.MapRoute(
                     name: "default",
                     template: "{controller=Home}/{action=Index}/{id?}");
             });
         }
-    }
+
+		private async Task Echo(HttpContext context, WebSocket webSocket)
+		{
+			var buffer = new byte[1024 * 4];
+			WebSocketReceiveResult result = await webSocket.ReceiveAsync(new ArraySegment<byte>(buffer), CancellationToken.None);
+			while (!result.CloseStatus.HasValue)
+			{
+				await webSocket.SendAsync(new ArraySegment<byte>(buffer, 0, result.Count), result.MessageType, result.EndOfMessage, CancellationToken.None);
+
+				result = await webSocket.ReceiveAsync(new ArraySegment<byte>(buffer), CancellationToken.None);
+			}
+			await webSocket.CloseAsync(result.CloseStatus.Value, result.CloseStatusDescription, CancellationToken.None);
+		}
+	}
 }
