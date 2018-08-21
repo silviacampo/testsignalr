@@ -74,7 +74,7 @@
 
 			Connection.start().then(function () {
 				send("Hello!");
-				afterConnected()
+				afterConnected();
                 setConnected(true);
                 log('Info: WebSocket connection opened.');
                 
@@ -84,7 +84,6 @@
    
             
         }
-
 
         function send(message) {
             Connection.invoke('Send', message);
